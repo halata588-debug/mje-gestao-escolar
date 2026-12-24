@@ -1,26 +1,89 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Página inicial do projeto MJE Gestão Escolar.">
-  <title>MJE | Gestão Escolar</title>
-  <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f1f5f2; color: #18352b; }
-    main { width: min(42rem, calc(100% - 3rem)); padding: 3rem 0; }
-    .card { padding: clamp(2rem, 7vw, 4rem); border-radius: 1rem; background: white; box-shadow: 0 1rem 3rem #18352b12; }
-    p { line-height: 1.7; }
-    .tag { color: #23734e; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-  </style>
-</head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d30"><title>MJE | Gestão Escolar</title>
+<style>
+:root{--g:#123d30;--g2:#1d674d;--bg:#f3f6f4;--ink:#172b24;--muted:#687a72;--line:#dce5df;--red:#b33b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+header{background:var(--g);color:white;padding:18px max(16px,calc((100% - 1150px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+header strong{font-size:20px}header small{display:block;color:#d5e7dd;margin-top:3px}
+.wrap{max-width:1150px;margin:auto;padding:16px}.nav{display:flex;gap:7px;overflow:auto;padding:4px 0 14px}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:white;color:var(--ink)}
+.nav button{white-space:nowrap;color:var(--g);font-weight:650}.nav button.active,.primary{background:var(--g2);color:white;border-color:var(--g2)}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:12px}
+.card,.box{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:13px}
+.metric{font-size:25px;font-weight:750;color:var(--g);margin-top:7px}.muted{color:var(--muted)}
+h2{font-size:23px;margin:8px 0 15px}h3{margin:0 0 12px}.toolbar,.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:11px}
+input,select{font:inherit;padding:10px;border:1px solid #cbd8d0;border-radius:8px;background:white;max-width:100%;min-width:0}
+.toolbar input{flex:1;min-width:160px}label{display:grid;gap:5px;font-size:13px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);font-size:14px}th{background:#f5f8f6;color:var(--g)}
+.empty{text-align:center;padding:20px;color:var(--muted)}.notice{padding:12px;background:#fff8e6;border:1px solid #f0dfad;border-radius:9px;color:#6d5419;margin:12px 0}
+.good{color:#19724b}.bad,.danger{color:var(--red)}.pill{padding:3px 8px;border-radius:99px;background:#e9f3ed;color:#1b6547;font-size:12px}
+.hidden{display:none!important}.foot{font-size:12px;color:var(--muted);padding:16px 0}
+@media(max-width:600px){.wrap{padding:11px}header{padding:14px}.metric{font-size:22px}}
+</style></head>
 <body>
-  <main>
-    <section class="card" aria-labelledby="titulo">
-      <p class="tag">MJE</p>
-      <h1 id="titulo">Gestão Escolar</h1>
-      <p>Bem-vindo ao repositório do projeto MJE Gestão Escolar.</p>
-    </section>
-  </main>
-</body>
-</html>
+<header><div><strong>MJE | GESTÃO ESCOLAR</strong><small>COLÉGIO ADVENTISTA CENTRAL Nº 231 MJE · Ano lectivo 2026/2027</small></div><span class="pill">Versão inicial 1.0</span></header>
+<div class="wrap">
+<nav class="nav" id="nav">
+<button class="active" data-tab="inicio">Painel</button><button data-tab="estudantes">Estudantes</button><button data-tab="turmas">Turmas</button><button data-tab="professores">Professores</button><button data-tab="notas">Pedagogia</button><button data-tab="financas">Finanças</button><button data-tab="relatorios">Relatórios</button><button data-tab="config">Configurações</button>
+</nav>
+<section class="panel active" id="inicio"><h2>Painel geral</h2><div class="grid" id="metrics"></div><div class="grid"><div class="card"><h3>Resumo</h3><p class="muted">Gestão de estudantes, turmas, professores, avaliações e movimentos financeiros.</p><p><b>Ano lectivo:</b> Setembro/2026 – Julho/2027</p><p><b>Escala:</b> 0–20 · Aprovação: média igual ou superior a 10</p></div><div class="card"><h3>Segurança dos dados</h3><p class="muted">Os dados ficam guardados neste navegador e dispositivo. Exporte cópias de segurança regularmente. Esta versão ainda não sincroniza entre utilizadores.</p><button class="primary" onclick="backup()">Descarregar cópia de segurança</button></div></div></section>
+<section class="panel" id="estudantes"><h2>Gestão de estudantes</h2><div class="box"><h3>Novo estudante / editar</h3><form id="studentForm"><input type="hidden" id="sid"><div class="formgrid"><label>Nome completo<input id="sname" required></label><label>Nº de processo<input id="scode" required></label><label>Turma<select id="sclass"></select></label><label>Sexo<select id="ssex"><option value="">Não indicado</option><option>Masculino</option><option>Feminino</option></select></label><label>Data de nascimento<input id="sbirth" type="date"></label><label>Encarregado<input id="sguardian"></label><label>Telefone<input id="sphone"></label></div><button class="primary">Guardar estudante</button><button type="reset">Limpar</button></form></div><div class="toolbar"><input id="search" placeholder="Pesquisar estudante"><select id="sfilter"></select><button onclick="csvStudents()">Exportar CSV</button></div><div class="box tablewrap"><table><thead><tr><th>Processo</th><th>Nome</th><th>Turma</th><th>Encarregado</th><th>Telefone</th><th>Acções</th></tr></thead><tbody id="studentRows"></tbody></table></div></section>
+<section class="panel" id="turmas"><h2>Organização das turmas</h2><div class="notice">19 turmas foram configuradas conforme as classes indicadas. Quatro turmas adicionais ficam como “A definir”. Capacidade prevista: 55 estudantes por turma.</div><div class="box tablewrap"><table><thead><tr><th>Turma</th><th>Estudantes inscritos</th><th>Capacidade</th><th>Vagas</th></tr></thead><tbody id="classRows"></tbody></table></div></section>
+<section class="panel" id="professores"><h2>Gestão de professores</h2><div class="box"><form id="teacherForm"><input type="hidden" id="tid"><div class="formgrid"><label>Nome completo<input id="tname" required></label><label>Área / disciplina<input id="tarea"></label><label>Telefone<input id="tphone"></label><label>Turmas<input id="tclasses" placeholder="Ex.: 7ª Classe A"></label></div><button class="primary">Guardar professor</button></form></div><div class="box tablewrap"><table><thead><tr><th>Nome</th><th>Área</th><th>Telefone</th><th>Turmas</th><th>Acções</th></tr></thead><tbody id="teacherRows"></tbody></table></div></section>
+<section class="panel" id="notas"><h2>Mini-pautas e pautas finais</h2><div class="notice">A média é calculada com as avaliações preenchidas. Notas permitidas: 0 a 20.</div><div class="box"><form id="gradeForm"><div class="formgrid"><label>Estudante<select id="gstudent" required></select></label><label>Disciplina<input id="gsubject" required></label><label>Turma<select id="gclass"></select></label><label>1ª avaliação<input id="g1" type="number" min="0" max="20" step=".1"></label><label>2ª avaliação<input id="g2" type="number" min="0" max="20" step=".1"></label><label>3ª avaliação<input id="g3" type="number" min="0" max="20" step=".1"></label></div><button class="primary">Guardar mini-pauta</button></form></div><div class="toolbar"><select id="gfilter"></select><button onclick="csvGrades()">Exportar pauta CSV</button></div><div class="box tablewrap"><table><thead><tr><th>Estudante</th><th>Turma</th><th>Disciplina</th><th>Notas</th><th>Média</th><th>Resultado</th><th></th></tr></thead><tbody id="gradeRows"></tbody></table></div></section>
+<section class="panel" id="financas"><h2>Gestão financeira</h2><div class="grid" id="finMetrics"></div><div class="box"><h3>Registar movimento</h3><form id="financeForm"><div class="formgrid"><label>Tipo<select id="ftype"><option value="entrada">Entrada / pagamento</option><option value="saida">Saída / despesa</option></select></label><label>Estudante<select id="fstudent"></select></label><label>Categoria<select id="fcat"><option>Propina</option><option>Multa</option><option>Bata</option><option>Folha de prova</option><option>Outros pagamentos</option><option>Despesa operacional</option></select></label><label>Valor (Kz)<input id="famount" type="number" min="0" required></label><label>Data<input id="fdate" type="date" required></label><label>Observação<input id="fnote"></label></div><button class="primary">Guardar movimento</button></form></div><div class="toolbar"><select id="ffilter"><option value="">Todas as categorias</option><option>Propina</option><option>Multa</option><option>Bata</option><option>Folha de prova</option><option>Outros pagamentos</option><option>Despesa operacional</option></select><button onclick="csvFinance()">Exportar movimentos CSV</button></div><div class="box tablewrap"><table><thead><tr><th>Data</th><th>Tipo</th><th>Estudante</th><th>Categoria</th><th>Valor</th><th>Observação</th><th></th></tr></thead><tbody id="financeRows"></tbody></table></div></section>
+<section class="panel" id="relatorios"><h2>Relatórios</h2><div class="grid" id="reportMetrics"></div><div class="box"><h3>Devedores de propinas</h3><p class="muted">Estudantes sem pagamento de propina registado no mês seleccionado. Confirme os registos antes de usar oficialmente.</p><label>Mês de referência<input id="debtmonth" type="month" value="2026-09"></label><div class="tablewrap"><table><thead><tr><th>Processo</th><th>Estudante</th><th>Turma</th></tr></thead><tbody id="debtRows"></tbody></table></div></div><div class="box"><h3>Resumo mensal</h3><div class="tablewrap"><table><thead><tr><th>Mês</th><th>Entradas</th><th>Saídas</th><th>Saldo</th></tr></thead><tbody id="summaryRows"></tbody></table></div></div></section>
+<section class="panel" id="config"><h2>Configurações</h2><div class="box"><h3>Valores por classe (Kz)</h3><p class="muted">Defina os valores de referência. O lançamento dos pagamentos é feito na secção Finanças.</p><form id="feesForm"><div class="tablewrap"><table><thead><tr><th>Classe</th><th>Propina</th><th>Bata</th><th>Folha de prova</th></tr></thead><tbody id="feesRows"></tbody></table></div><button class="primary">Guardar valores</button></form></div><div class="box"><h3>Renomear as quatro turmas adicionais</h3><form id="classForm"><div class="formgrid" id="extraClasses"></div><button class="primary">Guardar nomes</button></form></div><div class="box"><h3>Cópia de segurança</h3><button class="primary" onclick="backup()">Descarregar JSON</button> <button onclick="document.getElementById('restore').click()">Restaurar JSON</button><input class="hidden" id="restore" type="file" accept="application/json"><button class="danger" onclick="resetAll()">Apagar dados locais</button></div></section>
+<p class="foot">MJE Gestão Escolar · Versão inicial 1.0 · Armazenamento local neste dispositivo. Ainda não é uma plataforma multiutilizador nem uma base de dados central.</p>
+</div>
+<script>
+const KEY='mje_escolar_2026_v1',classes=['7ª Classe A','7ª Classe B','7ª Classe C','7ª Classe D','7ª Classe E','8ª Classe A','8ª Classe B','8ª Classe C','8ª Classe D','9ª Classe A','9ª Classe B','9ª Classe C','9ª Classe D','1º Ano EJA A','1º Ano EJA B','1º Ano EJA C','2º Ano EJA A','2º Ano EJA B','2º Ano EJA C','Turma a definir 20','Turma a definir 21','Turma a definir 22','Turma a definir 23'];
+const groups=['7ª Classe','8ª Classe','9ª Classe','1º Ano EJA','2º Ano EJA'];
+const fresh=()=>({students:[],teachers:[],grades:[],finance:[],classes:[...classes],fees:Object.fromEntries(groups.map(x=>[x,{propina:0,bata:0,prova:0}]))});
+let db;try{db=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){db=fresh()}
+const $=id=>document.getElementById(id),id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),save=()=>{localStorage.setItem(KEY,JSON.stringify(db));render()},esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>Number(n||0).toLocaleString('pt-PT')+' Kz';
+function opts(a,first){return (first?'<option value="">'+first+'</option>':'')+a.map(v=>'<option>'+esc(v)+'</option>').join('')}
+function fill(el,a,first){let v=$(el).value;$(el).innerHTML=opts(a,first);if(a.includes(v))$(el).value=v}
+function tab(x){document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===x));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===x))}
+$('nav').onclick=e=>{let b=e.target.closest('[data-tab]');if(b)tab(b.dataset.tab)};
+function group(c){return groups.find(g=>c.startsWith(g))||'A definir'}
+function render(){
+['sclass','gclass'].forEach(x=>fill(x,db.classes));fill('sfilter',db.classes,'Todas as turmas');fill('gfilter',db.classes,'Todas as turmas');
+let names=db.students.map(s=>s.name+' · '+s.code);fill('gstudent',names,'Escolher estudante');fill('fstudent',names,'Não associado');
+$('metrics').innerHTML=[['Estudantes',db.students.length],['Professores',db.teachers.length],['Turmas',db.classes.length],['Capacidade',db.classes.length*55]].map(x=>`<div class="card"><span class="muted">${x[0]}</span><div class="metric">${x[1]}</div></div>`).join('');
+let q=$('search').value.toLowerCase(),sf=$('sfilter').value;
+$('studentRows').innerHTML=db.students.filter(s=>(!sf||s.clazz===sf)&&[s.name,s.code,s.clazz].join(' ').toLowerCase().includes(q)).map(s=>`<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td><td>${esc(s.clazz)}</td><td>${esc(s.guardian)}</td><td>${esc(s.phone)}</td><td><button onclick="editStudent('${s.id}')">Editar</button> <button class="danger" onclick="del('students','${s.id}')">Apagar</button></td></tr>`).join('')||'<tr><td colspan="6" class="empty">Sem estudantes registados.</td></tr>';
+$('classRows').innerHTML=db.classes.map(c=>{let n=db.students.filter(s=>s.clazz===c).length;return `<tr><td>${esc(c)}</td><td>${n}</td><td>55</td><td>${55-n}</td></tr>`}).join('');
+$('teacherRows').innerHTML=db.teachers.map(t=>`<tr><td>${esc(t.name)}</td><td>${esc(t.area)}</td><td>${esc(t.phone)}</td><td>${esc(t.classes)}</td><td><button onclick="editTeacher('${t.id}')">Editar</button> <button class="danger" onclick="del('teachers','${t.id}')">Apagar</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Sem professores registados.</td></tr>';
+$('gradeRows').innerHTML=db.grades.filter(g=>!$('gfilter').value||g.clazz===$('gfilter').value).map(g=>{let n=g.notes.filter(x=>x!==''),m=n.length?n.reduce((a,b)=>a+Number(b),0)/n.length:null;return `<tr><td>${esc(g.student)}</td><td>${esc(g.clazz)}</td><td>${esc(g.subject)}</td><td>${g.notes.map(esc).join(' / ')}</td><td>${m===null?'—':m.toFixed(1)}</td><td>${m===null?'Pendente':m>=10?'<span class="good">Aprovado</span>':'<span class="bad">Reprovado</span>'}</td><td><button class="danger" onclick="del('grades','${g.id}')">Apagar</button></td></tr>`}).join('')||'<tr><td colspan="7" class="empty">Sem notas lançadas.</td></tr>';
+let inc=db.finance.filter(x=>x.type==='entrada').reduce((a,x)=>a+x.amount,0),out=db.finance.filter(x=>x.type==='saida').reduce((a,x)=>a+x.amount,0);
+$('finMetrics').innerHTML=[['Entradas',money(inc)],['Saídas',money(out)],['Saldo',money(inc-out)]].map(x=>`<div class="card"><span class="muted">${x[0]}</span><div class="metric">${x[1]}</div></div>`).join('');
+$('financeRows').innerHTML=db.finance.filter(x=>!$('ffilter').value||x.category===$('ffilter').value).slice().sort((a,b)=>b.date.localeCompare(a.date)).map(x=>`<tr><td>${esc(x.date)}</td><td>${x.type==='entrada'?'Entrada':'Saída'}</td><td>${esc(x.student)}</td><td>${esc(x.category)}</td><td>${money(x.amount)}</td><td>${esc(x.note)}</td><td><button class="danger" onclick="del('finance','${x.id}')">Apagar</button></td></tr>`).join('')||'<tr><td colspan="7" class="empty">Sem movimentos.</td></tr>';
+$('reportMetrics').innerHTML=[['Movimentos',db.finance.length],['Notas lançadas',db.grades.length],['Estudantes',db.students.length]].map(x=>`<div class="card"><span class="muted">${x[0]}</span><div class="metric">${x[1]}</div></div>`).join('');
+debts();summary();$('feesRows').innerHTML=groups.map(g=>`<tr><td>${g}</td>${['propina','bata','prova'].map(k=>`<td><input type="number" min="0" data-fee="${g}|${k}" value="${db.fees[g][k]}"></td>`).join('')}</tr>`).join('');
+$('extraClasses').innerHTML=db.classes.slice(19).map((c,i)=>`<label>Turma ${i+20}<input data-cl="${i+19}" value="${esc(c)}"></label>`).join('');
+}
+function debts(){let m=$('debtmonth').value,paid=new Set(db.finance.filter(x=>x.type==='entrada'&&x.category==='Propina'&&x.date.startsWith(m)).map(x=>x.studentId));$('debtRows').innerHTML=db.students.filter(s=>!paid.has(s.id)).map(s=>`<tr><td>${esc(s.code)}</td><td>${esc(s.name)}</td><td>${esc(s.clazz)}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">Nenhum devedor identificado.</td></tr>'}
+function summary(){let ms=[...new Set(db.finance.map(x=>x.date.slice(0,7)))].sort().reverse();$('summaryRows').innerHTML=ms.map(m=>{let a=db.finance.filter(x=>x.date.startsWith(m)&&x.type==='entrada').reduce((s,x)=>s+x.amount,0),b=db.finance.filter(x=>x.date.startsWith(m)&&x.type==='saida').reduce((s,x)=>s+x.amount,0);return `<tr><td>${m}</td><td>${money(a)}</td><td>${money(b)}</td><td>${money(a-b)}</td></tr>`}).join('')||'<tr><td colspan="4" class="empty">Sem movimentos financeiros.</td></tr>'}
+$('studentForm').onsubmit=e=>{e.preventDefault();let old=$('sid').value,code=$('scode').value.trim();if(db.students.some(s=>s.code===code&&s.id!==old)){alert('Número de processo já registado.');return}let s={id:old||id(),name:$('sname').value.trim(),code,clazz:$('sclass').value,sex:$('ssex').value,birth:$('sbirth').value,guardian:$('sguardian').value,phone:$('sphone').value};if(!s.clazz){alert('Seleccione uma turma.');return}if(old)db.students=db.students.map(x=>x.id===old?s:x);else db.students.push(s);e.target.reset();$('sid').value='';save()};
+function editStudent(k){let s=db.students.find(x=>x.id===k);tab('estudantes');[['sid','id'],['sname','name'],['scode','code'],['sclass','clazz'],['ssex','sex'],['sbirth','birth'],['sguardian','guardian'],['sphone','phone']].forEach(([a,b])=>$(a).value=s[b]||'')}
+$('teacherForm').onsubmit=e=>{e.preventDefault();let old=$('tid').value,t={id:old||id(),name:$('tname').value,area:$('tarea').value,phone:$('tphone').value,classes:$('tclasses').value};if(old)db.teachers=db.teachers.map(x=>x.id===old?t:x);else db.teachers.push(t);e.target.reset();$('tid').value='';save()};
+function editTeacher(k){let t=db.teachers.find(x=>x.id===k);tab('professores');[['tid','id'],['tname','name'],['tarea','area'],['tphone','phone'],['tclasses','classes']].forEach(([a,b])=>$(a).value=t[b]||'')}
+function del(type,k){if(confirm('Confirma apagar este registo?')){db[type]=db[type].filter(x=>x.id!==k);save()}}
+$('gradeForm').onsubmit=e=>{e.preventDefault();let selected=$('gstudent').value,s=db.students.find(x=>selected===x.name+' · '+x.code),notes=[$('g1').value,$('g2').value,$('g3').value];if(!s){alert('Escolha um estudante.');return}if(notes.every(x=>x==='')){alert('Introduza pelo menos uma nota.');return}if(notes.some(x=>x!==''&&(Number(x)<0||Number(x)>20))){alert('Notas devem estar entre 0 e 20.');return}db.grades.push({id:id(),student:s.name,studentId:s.id,clazz:$('gclass').value||s.clazz,subject:$('gsubject').value,notes});e.target.reset();save()};
+$('financeForm').onsubmit=e=>{e.preventDefault();let sel=$('fstudent').value,s=db.students.find(x=>sel===x.name+' · '+x.code);db.finance.push({id:id(),type:$('ftype').value,student:s?.name||'',studentId:s?.id||'',category:$('fcat').value,amount:Number($('famount').value),date:$('fdate').value,note:$('fnote').value});e.target.reset();$('fdate').value=new Date().toISOString().slice(0,10);save()};
+$('feesForm').onsubmit=e=>{e.preventDefault();document.querySelectorAll('[data-fee]').forEach(x=>{let [g,k]=x.dataset.fee.split('|');db.fees[g][k]=Number(x.value)||0});save();alert('Valores guardados.')};
+$('classForm').onsubmit=e=>{e.preventDefault();document.querySelectorAll('[data-cl]').forEach(x=>{if(x.value.trim())db.classes[Number(x.dataset.cl)]=x.value.trim()});save();alert('Turmas actualizadas.')};
+function csv(rows,name){let text=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/csv;charset=utf-8'}));a.href=u;a.download=name+'.csv';a.click();URL.revokeObjectURL(u)}
+function csvStudents(){csv([['Processo','Nome','Turma','Sexo','Nascimento','Encarregado','Telefone'],...db.students.map(s=>[s.code,s.name,s.clazz,s.sex,s.birth,s.guardian,s.phone])],'estudantes-mje')}
+function csvGrades(){csv([['Estudante','Turma','Disciplina','Notas','Média'],...db.grades.map(g=>{let n=g.notes.filter(x=>x!=='').map(Number);return[g.student,g.clazz,g.subject,g.notes.join('/'),n.length?(n.reduce((a,b)=>a+b,0)/n.length).toFixed(1):'']})],'pautas-mje')}
+function csvFinance(){csv([['Data','Tipo','Estudante','Categoria','Valor Kz','Observação'],...db.finance.map(x=>[x.date,x.type,x.student,x.category,x.amount,x.note])],'movimentos-mje')}
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(db,null,2)],{type:'application/json'}));a.href=u;a.download='backup-mje-gestao-escolar.json';a.click();URL.revokeObjectURL(u)}
+$('restore').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.students||!x.classes||!x.finance)throw 0;db=x;save();alert('Cópia restaurada.')}catch(_){alert('Ficheiro inválido.')}};r.readAsText(f)};
+function resetAll(){if(confirm('Isto apaga os dados deste dispositivo. Tem uma cópia de segurança?')){db=fresh();save()}}
+$('search').oninput=render;['sfilter','gfilter','ffilter'].forEach(x=>$(x).onchange=render);$('debtmonth').onchange=debts;$('fdate').value=new Date().toISOString().slice(0,10);render();
+</script></body></html>
