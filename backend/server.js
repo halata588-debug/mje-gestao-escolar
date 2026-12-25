@@ -28,6 +28,41 @@ const schemaSql = await readFile(new URL('./schema.sql', import.meta.url), 'utf8
 await pool.query(schemaSql);
 console.log('Esquema da base de dados verificado.');
 
+const recoveryEmail = process.env.ADMIN_RECOVERY_EMAIL;
+const recoveryPassword = process.env.ADMIN_RECOVERY_PASSWORD;
+const recoveryOnceId = process.env.ADMIN_RECOVERY_ONCE_ID;
+if (recoveryEmail || recoveryPassword || recoveryOnceId) {
+  if (!recoveryEmail || !recoveryPassword || recoveryPassword.length < 16 || !recoveryOnceId) {
+    throw new Error('Reposição de administrador incompleta; confirme as variáveis ADMIN_RECOVERY_*.');
+  }
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query('CREATE TABLE IF NOT EXISTS admin_recovery_runs (recovery_id TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT now())');
+    const prior = await client.query('SELECT recovery_id FROM admin_recovery_runs WHERE recovery_id=$1', [recoveryOnceId]);
+    if (prior.rowCount === 0) {
+      const hash = await bcrypt.hash(recoveryPassword, 12);
+      const existing = await client.query('SELECT id FROM users WHERE lower(email)=lower($1) FOR UPDATE', [recoveryEmail]);
+      if (existing.rowCount) {
+        await client.query("UPDATE users SET password_hash=$1, role='admin', active=TRUE WHERE id=$2", [hash, existing.rows[0].id]);
+      } else {
+        await client.query("INSERT INTO users(name,email,password_hash,role,active) VALUES('Administrador MJE',$1,$2,'admin',TRUE)", [recoveryEmail, hash]);
+      }
+      await client.query('INSERT INTO admin_recovery_runs(recovery_id) VALUES($1)', [recoveryOnceId]);
+      console.log('Reposição única da conta de administrador concluída.');
+    } else {
+      console.log('Reposição única de administrador já aplicada; nenhuma alteração repetida.');
+    }
+    await client.query('COMMIT');
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+
 const bootstrapName = process.env.BOOTSTRAP_ADMIN_NAME;
 const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
 const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
