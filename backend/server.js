@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { readFile } from 'node:fs/promises';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -23,4 +24,7 @@ app.get('/api/data/:module',auth,async(q,s)=>{const r=await pool.query('SELECT r
 app.put('/api/data/:module/:key',auth,async(q,s)=>{const m=q.params.module,owner={students:'secretaria',classes:'secretaria',teachers:'secretaria',pedagogy:'professor',finance:'tesouraria',settings:'admin'}[m];if(!owner||!(q.user.role==='admin'||q.user.role===owner))return s.status(403).json({error:'Sem autorização para editar este módulo.'});const r=await pool.query('INSERT INTO school_data(module,record_key,payload,updated_by) VALUES($1,$2,$3,$4) ON CONFLICT(module,record_key) DO UPDATE SET payload=EXCLUDED.payload,updated_by=EXCLUDED.updated_by,updated_at=now() RETURNING module,record_key,payload,updated_at',[m,q.params.key,q.body,q.user.sub]);await pool.query('INSERT INTO audit_log(user_id,action,module,record_key) VALUES($1,$2,$3,$4)',[q.user.sub,'upsert',m,q.params.key]);s.json(r.rows[0])});
 app.get('/api/audit',auth,allow('users:write'),async(_q,s)=>s.json((await pool.query('SELECT a.*,u.name AS user_name FROM audit_log a LEFT JOIN users u ON u.id=a.user_id ORDER BY a.created_at DESC LIMIT 300')).rows));
 app.use((e,_q,s,_n)=>{console.error(e);s.status(500).json({error:'Erro interno do servidor.'})});
+const schemaSql = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
+await pool.query(schemaSql);
+console.log('Esquema da base de dados verificado.');
 app.listen(Number(process.env.PORT||3000),()=>console.log('MJE API pronta'));
