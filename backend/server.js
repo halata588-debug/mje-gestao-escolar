@@ -27,4 +27,24 @@ app.use((e,_q,s,_n)=>{console.error(e);s.status(500).json({error:'Erro interno d
 const schemaSql = await readFile(new URL('./schema.sql', import.meta.url), 'utf8');
 await pool.query(schemaSql);
 console.log('Esquema da base de dados verificado.');
+
+const bootstrapName = process.env.BOOTSTRAP_ADMIN_NAME;
+const bootstrapEmail = process.env.BOOTSTRAP_ADMIN_EMAIL;
+const bootstrapPassword = process.env.BOOTSTRAP_ADMIN_PASSWORD;
+const bootstrapConfigured = [bootstrapName, bootstrapEmail, bootstrapPassword].some(Boolean);
+if (bootstrapConfigured) {
+  if (!bootstrapName || !bootstrapEmail || !bootstrapPassword || bootstrapPassword.length < 12) {
+    throw new Error('Configuração inicial incompleta: defina nome, email e palavra-passe com pelo menos 12 caracteres.');
+  }
+  const existingAdmin = await pool.query("SELECT id FROM users WHERE role='admin' LIMIT 1");
+  if (existingAdmin.rowCount === 0) {
+    const passwordHash = await bcrypt.hash(bootstrapPassword, 12);
+    await pool.query("INSERT INTO users(name,email,password_hash,role) VALUES($1,$2,$3,'admin') ON CONFLICT(email) DO NOTHING", [bootstrapName, bootstrapEmail, passwordHash]);
+    const createdAdmin = await pool.query("SELECT id FROM users WHERE role='admin' LIMIT 1");
+    if (createdAdmin.rowCount === 0) throw new Error('Não foi possível criar o administrador inicial; confirme se o email já está registado.');
+    console.log('Administrador inicial criado. Remova agora as variáveis BOOTSTRAP_ADMIN_* do Render.');
+  } else {
+    console.log('Administrador já existe; configuração inicial ignorada. Remova as variáveis BOOTSTRAP_ADMIN_* do Render.');
+  }
+}
 app.listen(Number(process.env.PORT||3000),()=>console.log('MJE API pronta'));
