@@ -1,35 +1,32 @@
 # MJE Gestão Escolar
 Software escolar do COLÉGIO ADVENTISTA CENTRAL Nº 231 MJE.
 
-## Estado actual
-A interface web existente funciona localmente no navegador. A API multiutilizador está preparada em `backend/`, mas só fica operacional depois de alojar o serviço, criar a base PostgreSQL, executar o esquema SQL, criar o primeiro administrador e ligar a interface à API. Não introduza dados reais de estudantes até concluir esses passos.
+## Estado
+A interface web existente ainda utiliza armazenamento local. A API multiutilizador foi adicionada, mas a sincronização do frontend e o alojamento ainda precisam de ser configurados e testados antes do uso real.
 
 ## API
-- Node.js 20+
-- PostgreSQL
-- JWT com sessões de 8 horas
-- Senhas protegidas com bcrypt
-- Perfis: admin, direccao, secretaria, professor, tesouraria, consulta
-- Registo de auditoria de alterações
-- Endpoint de saúde: GET /api/health
+- Node.js 20+ e PostgreSQL
+- JWT (sessões de 8 horas) e senhas com bcrypt
+- Perfis: administrador, direcção, secretaria, professor, tesouraria e consulta
+- Auditoria das alterações
+- Saúde: GET /api/health
 
 ## Configuração
-1. Crie uma base PostgreSQL num fornecedor seguro.
-2. Execute `backend/schema.sql` nessa base.
-3. Copie `backend/.env.example` para `backend/.env` e preencha as variáveis.
-4. Instale dependências em `backend` com `npm install`.
-5. Crie o primeiro utilizador administrador com uma rotina segura de bootstrap (não existe senha padrão embutida).
-6. Publique o serviço Node usando `npm start`.
-7. Configure CORS apenas para o domínio da aplicação.
+1. Crie uma base PostgreSQL e execute `backend/schema.sql`.
+2. Copie `backend/.env.example` para `backend/.env` e preencha todos os valores.
+3. Em `backend`, execute `npm install`.
+4. Crie o primeiro administrador com `npm run create-admin`. Defina ADMIN_NAME, ADMIN_EMAIL e ADMIN_PASSWORD (mínimo 12 caracteres) no ambiente. Nunca publique o ficheiro .env.
+5. Publique a API num servidor Node.js com HTTPS e configure CORS para o domínio exacto da interface.
+6. Ligue o frontend à API, migre os dados locais e teste os perfis antes de utilizar dados reais.
 
-## Rotas principais
+## Rotas
 - POST /api/auth/login
 - GET /api/auth/me
-- POST /api/users (admin)
-- GET /api/users (admin)
-- PATCH /api/users/:id/active (admin)
+- POST /api/users (administrador)
+- GET /api/users (administrador)
+- PATCH /api/users/:id/active (administrador)
 - GET /api/data/:module
 - PUT /api/data/:module/:key
 
-## Atenção
-A interface `index.html` ainda utiliza armazenamento local e não sincroniza automaticamente com esta API. A ligação do frontend, migração dos dados locais e validação de cada permissão são etapas obrigatórias antes de uso real multiutilizador. Faça cópias de segurança da base de dados e use HTTPS.
+## Segurança
+Não existe palavra-passe padrão. Use HTTPS, segredos fortes, backups regulares e contas individuais. A interface actual ainda não envia nem recebe dados desta API; por isso, não existe sincronização entre dispositivos até concluir essa integração.
